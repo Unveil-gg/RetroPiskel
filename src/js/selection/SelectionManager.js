@@ -11,6 +11,8 @@
     this.piskelController = piskelController;
 
     this.currentSelection = null;
+    this.isMovingContent_ = false;
+    this.movingContentTool_ = null;
   };
 
   ns.SelectionManager.prototype.init = function () {
@@ -20,6 +22,7 @@
     $.subscribe(Events.CLIPBOARD_COPY, this.copy.bind(this));
     $.subscribe(Events.CLIPBOARD_CUT, this.copy.bind(this));
     $.subscribe(Events.CLIPBOARD_PASTE, this.paste.bind(this));
+    $.subscribe(Events.HISTORY_STATE_LOADED, this.onHistoryStateLoaded_.bind(this));
 
     var shortcuts = pskl.service.keyboard.Shortcuts;
     pskl.app.shortcutService.registerShortcut(shortcuts.SELECTION.DELETE, this.onDeleteShortcut_.bind(this));
@@ -36,6 +39,22 @@
       this.currentSelection.reset();
       this.currentSelection = null;
     }
+    if (this.isMovingContent_) {
+      this.setMovingContent_(false);
+    }
+  };
+
+  ns.SelectionManager.prototype.setMovingContent_ = function(isMoving, tool) {
+    if (isMoving) {
+      this.isMovingContent_ = true;
+      this.movingContentTool_ = tool || null;
+    } else {
+      this.isMovingContent_ = false;
+      if (this.movingContentTool_) {
+        this.movingContentTool_.isMovingContent_ = false;
+        this.movingContentTool_ = null;
+      }
+    }
   };
 
   /**
@@ -44,8 +63,19 @@
   ns.SelectionManager.prototype.onToolSelected_ = function(evt, tool) {
     var isSelectionTool = tool instanceof pskl.tools.drawing.selection.BaseSelect;
     if (!isSelectionTool) {
-      this.cleanSelection_();
+      if (this.isMovingContent_ && this.currentSelection) {
+        this.pastePixelsOnCurrentFrame_(this.currentSelection.pixels);
+        this.setMovingContent_(false);
+      }
+      $.publish(Events.SELECTION_DISMISSED);
     }
+  };
+
+  ns.SelectionManager.prototype.onHistoryStateLoaded_ = function() {
+    if (this.isMovingContent_) {
+      this.setMovingContent_(false);
+    }
+    $.publish(Events.SELECTION_DISMISSED);
   };
 
   /**
@@ -126,8 +156,12 @@
   ns.SelectionManager.prototype.pasteImage_ = function(clipboardItem) {
     var blob = clipboardItem.getAsFile();
     pskl.utils.FileUtils.readImageFile(blob, function (image) {
-      pskl.app.fileDropperService.dropPosition_ = {x: 0, y: 0};
-      pskl.app.fileDropperService.onImageLoaded_(image, blob);
+      var frame = this.piskelController.getCurrentFrame();
+      pskl.utils.FrameUtils.addImageToFrame(frame, image, 0, 0);
+      $.publish(Events.PISKEL_RESET);
+      $.publish(Events.PISKEL_SAVE_STATE, {
+        type : pskl.service.HistoryService.SNAPSHOT
+      });
     }.bind(this));
   };
 

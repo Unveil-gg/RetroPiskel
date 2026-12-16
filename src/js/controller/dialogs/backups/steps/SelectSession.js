@@ -48,16 +48,16 @@
   };
 
   ns.SelectSession.prototype.getMarkupForSessions_ = function (sessions) {
-    if (sessions.length === 0) {
+    var visibleSessions = sessions.filter(function (session) {
+      // Do not show backups for the current session.
+      return session.id !== pskl.app.sessionId;
+    });
+    if (visibleSessions.length === 0) {
       return pskl.utils.Template.get('session-list-empty');
     }
 
     var sessionItemTemplate = pskl.utils.Template.get('session-list-item');
-    return sessions.reduce(function (previous, session) {
-      if (session.id === pskl.app.sessionId) {
-        // Do not show backups for the current session.
-        return previous;
-      }
+    return visibleSessions.reduce(function (previous, session) {
       var view = {
         id: session.id,
         name: session.name,

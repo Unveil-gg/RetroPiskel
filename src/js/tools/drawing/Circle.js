@@ -41,6 +41,15 @@
     var angle;
     var r;
 
+    if (rX === 0 || rY === 0) {
+      for (x = coords.x0 ; x <= coords.x1 ; x++) {
+        for (y = coords.y0 ; y <= coords.y1 ; y++) {
+          pixels.push([x, y]);
+        }
+      }
+      return pixels;
+    }
+
     if (penSize == 1) {
       for (x = coords.x0 ; x <= xC ; x++) {
         angle = Math.acos((x - xC) / rX);

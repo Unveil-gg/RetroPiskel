@@ -56,7 +56,13 @@
       this.superclass.onNextClick.call(this);
     }.bind(this)).catch(function (e) {
       console.error(e);
-    });
+      this.container.classList.remove('import-image-loading');
+      var message = e && e.message ? e.message : (e || 'Unable to import image');
+      $.publish(Events.SHOW_NOTIFICATION, [{
+        'content': message,
+        'hideDelay': 5000
+      }]);
+    }.bind(this));
   };
 
   ns.ImageImport.prototype.onShow = function () {
@@ -69,13 +75,32 @@
     name = name.replace(/\.[a-zA-Z]+$/, '');
 
     var deferred = Q.defer();
+
+    if (!this.importedImage_) {
+      deferred.reject('Image is not loaded yet');
+      return deferred.promise;
+    }
+
+    var importType = this.getImportType_();
+    if (importType !== 'single') {
+      var frameOffsetX = this.sanitizeInputValue_(this.frameOffsetX, 0);
+      var frameOffsetY = this.sanitizeInputValue_(this.frameOffsetY, 0);
+      var frameSizeX = this.sanitizeInputValue_(this.frameSizeX, 1);
+      var frameSizeY = this.sanitizeInputValue_(this.frameSizeY, 1);
+      if (frameOffsetX + frameSizeX > this.importedImage_.width ||
+          frameOffsetY + frameSizeY > this.importedImage_.height) {
+        deferred.reject('Frame size and offset do not fit the image');
+        return deferred.promise;
+      }
+    }
+
     pskl.app.importService.newPiskelFromImage(
       this.importedImage_,
       {
-        importType: this.getImportType_(),
-        frameSizeX: this.getImportType_() === 'single' ?
+        importType: importType,
+        frameSizeX: importType === 'single' ?
           this.resizeWidth.value : this.sanitizeInputValue_(this.frameSizeX, 1),
-        frameSizeY: this.getImportType_() === 'single' ?
+        frameSizeY: importType === 'single' ?
           this.resizeHeight.value : this.sanitizeInputValue_(this.frameSizeY, 1),
         frameOffsetX: this.sanitizeInputValue_(this.frameOffsetX, 0),
         frameOffsetY: this.sanitizeInputValue_(this.frameOffsetY, 0),

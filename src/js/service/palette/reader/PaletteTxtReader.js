@@ -1,7 +1,7 @@
 (function () {
   var ns = $.namespace('pskl.service.palette.reader');
 
-  var RE_COLOR_LINE = /^[A-F0-9]{2}([A-F0-9]{2})([A-F0-9]{2})([A-F0-9]{2})/;
+  var RE_COLOR_LINE = /^[A-F0-9]{2}([A-F0-9]{2})([A-F0-9]{2})([A-F0-9]{2})/i;
 
   ns.PaletteTxtReader = function (file, onSuccess, onError) {
     this.superclass.constructor.call(this, file, onSuccess, onError, RE_COLOR_LINE);

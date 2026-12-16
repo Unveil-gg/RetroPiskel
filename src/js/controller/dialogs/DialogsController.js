@@ -39,6 +39,7 @@
   ns.DialogsController = function (piskelController) {
     this.piskelController = piskelController;
     this.closePopupShortcut = pskl.service.keyboard.Shortcuts.MISC.CLOSE_POPUP;
+    this.hideDialogCallback_ = this.hideDialog.bind(this);
     this.currentDialog_ = null;
   };
 
@@ -114,7 +115,7 @@
       controller : controller
     };
 
-    pskl.app.shortcutService.registerShortcut(this.closePopupShortcut, this.hideDialog.bind(this));
+    pskl.app.shortcutService.registerShortcut(this.closePopupShortcut, this.hideDialogCallback_);
     this.dialogWrapper_.classList.add('show');
   };
 
@@ -123,7 +124,7 @@
       return;
     }
 
-    pskl.app.shortcutService.unregisterShortcut(this.closePopupShortcut);
+    pskl.app.shortcutService.unregisterShortcut(this.closePopupShortcut, this.hideDialogCallback_);
     this.dialogWrapper_.classList.remove('show');
     window.setTimeout(this.cleanupDialogContainer_.bind(this), 500);
     this.isHiding_ = true;

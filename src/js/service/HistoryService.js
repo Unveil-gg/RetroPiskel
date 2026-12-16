@@ -11,7 +11,13 @@
 
     this.stateQueue = [];
     this.currentIndex = -1;
-    this.lastLoadState = -1;
+    this.lastLoadState = -Infinity;
+  };
+
+  var getCurrentTime = function () {
+    // Use a monotonic clock when available so system clock changes cannot block undo.
+    return window.performance && window.performance.now ?
+      window.performance.now() : Date.now();
   };
 
   // Force to save a state as a SNAPSHOT
@@ -93,7 +99,7 @@
   };
 
   ns.HistoryService.prototype.isLoadStateAllowed_ = function (index) {
-    var timeOk = (Date.now() - this.lastLoadState) > ns.HistoryService.LOAD_STATE_INTERVAL;
+    var timeOk = (getCurrentTime() - this.lastLoadState) > ns.HistoryService.LOAD_STATE_INTERVAL;
     var indexInRange = index >= 0 && index < this.stateQueue.length;
     return timeOk && indexInRange;
   };
@@ -115,7 +121,7 @@
   ns.HistoryService.prototype.loadState = function (index) {
     try {
       if (this.isLoadStateAllowed_(index)) {
-        this.lastLoadState = Date.now();
+        this.lastLoadState = getCurrentTime();
 
         var snapshotIndex = this.getPreviousSnapshotIndex_(index);
         if (snapshotIndex < 0) {

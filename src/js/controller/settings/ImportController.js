@@ -79,11 +79,18 @@
     } else {
       this.closeDrawer_();
       console.error('The selected file is not a piskel file');
+      $.publish(Events.SHOW_NOTIFICATION, [{
+        'content': 'The selected file is not a .piskel file',
+        'hideDelay': 5000
+      }]);
     }
   };
 
   ns.ImportController.prototype.importPictureFromFile_ = function () {
     var files = this.hiddenFileInput.files;
+    if (!files.length) {
+      return;
+    }
     // TODO : Simply filter and remove stuff
     var areImages = Array.prototype.every.call(files, function (file) {
       return file.type.indexOf('image') === 0;
@@ -99,17 +106,14 @@
     } else {
       this.closeDrawer_();
       console.error('Some files are not images');
+      $.publish(Events.SHOW_NOTIFICATION, [{
+        'content': 'Some files are not images',
+        'hideDelay': 5000
+      }]);
     }
   };
 
   ns.ImportController.prototype.isPiskel_ = function (file) {
     return (/\.piskel$/).test(file.name);
-  };
-
-  ns.ImportController.prototype.onRestorePreviousSessionClick_ = function () {
-    if (window.confirm('This will erase your current workspace. Continue ?')) {
-      pskl.app.backupService.load();
-      $.publish(Events.CLOSE_SETTINGS_DRAWER);
-    }
   };
 })();

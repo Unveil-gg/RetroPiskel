@@ -148,7 +148,9 @@
     });
 
     // Update the array of hidden frames since some hidden indexes might have shifted.
-    this.piskel.hiddenFrames = this.piskel.hiddenFrames.map(function (hiddenIndex) {
+    this.piskel.hiddenFrames = this.piskel.hiddenFrames.filter(function (hiddenIndex) {
+      return hiddenIndex !== index;
+    }).map(function (hiddenIndex) {
       if (hiddenIndex > index) {
         return hiddenIndex - 1;
       }
@@ -187,7 +189,9 @@
     }
 
     // Keep the hiddenFrames array sorted.
-    this.piskel.hiddenFrames = hiddenFrames.sort();
+    this.piskel.hiddenFrames = hiddenFrames.sort(function (a, b) {
+      return a - b;
+    });
   };
 
   ns.PiskelController.prototype.moveFrame = function (fromIndex, toIndex) {
@@ -214,6 +218,7 @@
           return index + 1;
         }
       }
+      return index;
     });
   };
 
@@ -374,6 +379,18 @@
    * on any layer or frame for the current sprite.
    */
   ns.PiskelController.prototype.isEmpty = function () {
-    return pskl.app.currentColorsService.getCurrentColors().length === 0;
+    var layers = this.getLayers();
+    for (var l = 0; l < layers.length; l++) {
+      var frames = layers[l].getFrames();
+      for (var f = 0; f < frames.length; f++) {
+        var pixels = frames[f].pixels;
+        for (var i = 0; i < pixels.length; i++) {
+          if ((pixels[i] >>> 24) !== 0) {
+            return false;
+          }
+        }
+      }
+    }
+    return true;
   };
 })();

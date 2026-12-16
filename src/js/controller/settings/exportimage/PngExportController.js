@@ -239,7 +239,6 @@
       canvas = pskl.utils.ImageResizer.resize(canvas, canvas.width * zoom, canvas.height * zoom, false);
     }
 
-    var fileName = name + '-' + (frameIndex + 1) + '.png';
-    this.downloadCanvas_(canvas, fileName);
+    this.downloadCanvas_(canvas, name + '-' + (frameIndex + 1));
   };
 })();

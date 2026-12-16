@@ -67,6 +67,10 @@
       );
     } else {
       console.error('Unsupported import. Only single piskel or single image are supported at the moment.');
+      $.publish(Events.SHOW_NOTIFICATION, [{
+        'content': 'Unsupported import. Select a single .piskel or image file.',
+        'hideDelay': 5000
+      }]);
       this.closeDialog();
     }
   };

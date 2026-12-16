@@ -119,7 +119,15 @@
       var tool = this.tools[i];
       html += this.toolIconBuilder.createIcon(tool);
     }
-    document.querySelector('#tools-container').innerHTML = html;
+    var container = document.querySelector('#tools-container');
+    container.innerHTML = html;
+
+    if (this.currentSelectedTool) {
+      var selectedToolElement = container.querySelector('[data-tool-id=' + this.currentSelectedTool.toolId + ']');
+      if (selectedToolElement) {
+        selectedToolElement.classList.add('selected');
+      }
+    }
   };
 
   ns.ToolController.prototype.addKeyboardShortcuts_ = function () {

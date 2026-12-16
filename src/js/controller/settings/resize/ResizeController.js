@@ -71,11 +71,9 @@
       var validation = consoleMode.validateDimensions(width, height);
       if (!validation.valid) {
         $.publish(Events.SHOW_NOTIFICATION, [{
-          content: '⚠️ ' + validation.message
+          content: '⚠️ ' + validation.message,
+          hideDelay: 4000
         }]);
-        window.setTimeout(function () {
-          $.publish(Events.HIDE_NOTIFICATION);
-        }, 4000);
       }
     }
 

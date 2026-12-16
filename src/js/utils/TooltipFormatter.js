@@ -5,7 +5,16 @@
 
   ns.TooltipFormatter.format = function(helpText, shortcut, descriptors) {
     var tpl = pskl.utils.Template.get('tooltip-container-template');
-    shortcut = shortcut ? '(' + shortcut.getDisplayKey() + ')' : '';
+    if (shortcut) {
+      var displayKey = shortcut.getDisplayKey();
+      if (pskl.utils.UserAgent.isMac) {
+        displayKey = displayKey.replace(/alt\+/gi, 'option+')
+                             .replace(/ctrl\+/gi, 'cmd+');
+      }
+      shortcut = '(' + displayKey + ')';
+    } else {
+      shortcut = '';
+    }
     return pskl.utils.Template.replace(tpl, {
       helptext : helpText,
       shortcut : shortcut,

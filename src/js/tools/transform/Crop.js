@@ -42,7 +42,8 @@
   };
 
   ns.Crop.prototype.applyTool_ = function (frames, boundaries) {
-    if (boundaries.minx >= boundaries.maxx) {
+    if (!isFinite(boundaries.minx) || !isFinite(boundaries.miny) ||
+        boundaries.minx > boundaries.maxx || boundaries.miny > boundaries.maxy) {
       return false;
     }
 

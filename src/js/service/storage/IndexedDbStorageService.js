@@ -39,6 +39,7 @@
           JSON.parse(serialized),
           function (piskel) {
             pskl.app.piskelController.setPiskel(piskel);
+            $.publish(Events.PISKEL_SAVED);
           }
         );
       } else {

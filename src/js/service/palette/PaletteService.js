@@ -34,8 +34,10 @@
 
     this.savePalettes_(palettes);
 
-    $.publish(Events.SHOW_NOTIFICATION, [{'content': 'Palette ' + palette.name + ' successfully saved !'}]);
-    window.setTimeout($.publish.bind($, Events.HIDE_NOTIFICATION), 2000);
+    $.publish(Events.SHOW_NOTIFICATION, [{
+      'content': 'Palette ' + palette.name + ' successfully saved !',
+      'hideDelay' : 2000
+    }]);
   };
 
   ns.PaletteService.prototype.addDynamicPalette = function (palette) {

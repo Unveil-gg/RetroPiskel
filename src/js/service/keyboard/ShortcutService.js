@@ -32,10 +32,10 @@
     });
   };
 
-  ns.ShortcutService.prototype.unregisterShortcut = function (shortcut) {
+  ns.ShortcutService.prototype.unregisterShortcut = function (shortcut, callback) {
     var index = -1;
     this.shortcuts_.forEach(function (s, i) {
-      if (s.shortcut === shortcut) {
+      if (s.shortcut === shortcut && (!callback || s.callback === callback)) {
         index = i;
       }
     });
@@ -110,7 +110,7 @@
     this.getShortcuts().forEach(function (s) {
       if (s.removeKeys([key])) {
         $.publish(Events.SHOW_NOTIFICATION, [{
-          'content': 'Shortcut key removed for ' + s.getId(),
+          'content': 'Shortcut key removed for ' + (s.getDescription() || s.getId()),
           'hideDelay' : 5000
         }]);
       }

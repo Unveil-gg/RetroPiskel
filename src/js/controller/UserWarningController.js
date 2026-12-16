@@ -52,7 +52,8 @@
                    '<a href="#" style="color:red;"' +
                        'onclick="pskl.controller.UserWarningController.showPerformanceInfoDialog()">' +
                       'learn more?</a>',
-        'hideDelay' : 5000
+        'hideDelay' : 5000,
+        'allowHtml' : true
       }]);
     }
   };

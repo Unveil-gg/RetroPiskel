@@ -199,7 +199,10 @@
   ns.PreviewActionsController.prototype.updateMaxFPS_ = function () {
     var maxFps = pskl.UserSettings.get(pskl.UserSettings.MAX_FPS);
     this.fpsRangeInput.setAttribute('max', maxFps);
-    this.piskelController.setFPS(Math.min(maxFps, this.piskelController.getFPS()));
+    var fps = Math.min(maxFps, this.piskelController.getFPS());
+    if (fps !== this.piskelController.getFPS()) {
+      this.piskelController.setFPS(fps);
+    }
   };
 
   /**

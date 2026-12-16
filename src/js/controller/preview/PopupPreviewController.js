@@ -30,6 +30,14 @@
   ns.PopupPreviewController.prototype.onPopupLoaded = function () {
     this.popup.document.title = POPUP_TITLE;
     this.popup.document.body.innerHTML = pskl.utils.Template.get('popup-preview-partial');
+    var popupContainer = this.popup.document.querySelector('.popup-container');
+    if (popupContainer) {
+      popupContainer.classList.remove('lowcont-dark-canvas-background');
+      var backgroundClass = document.body.dataset.currentBackgroundClass;
+      if (backgroundClass) {
+        popupContainer.classList.add(backgroundClass);
+      }
+    }
     pskl.utils.Event.addEventListener(this.popup, 'resize', this.onWindowResize_, this);
     pskl.utils.Event.addEventListener(this.popup, 'unload', this.onPopupClosed_, this);
     var container = this.popup.document.querySelector('.preview-container');

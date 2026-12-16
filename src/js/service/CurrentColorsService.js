@@ -36,23 +36,6 @@
     }
   };
 
-  ns.CurrentColorsService.prototype.isCurrentColorsPaletteSelected_ = function () {
-    var paletteId = pskl.UserSettings.get(pskl.UserSettings.SELECTED_PALETTE);
-    var palette = this.paletteService.getPaletteById(paletteId);
-
-    return palette.id === Constants.CURRENT_COLORS_PALETTE_ID;
-  };
-
-  ns.CurrentColorsService.prototype.loadColorsFromCache_ = function () {
-    var historyIndex = pskl.app.historyService.currentIndex;
-    var colors = this.cache[historyIndex];
-    if (colors) {
-      this.setCurrentColors(colors);
-    } else {
-      this.updateCurrentColors_();
-    }
-  };
-
   var batchAll = function (frames, job) {
     var batches = [];
     frames = frames.slice(0);
@@ -112,6 +95,8 @@
     var colors = this.cache[historyIndex];
     if (colors) {
       this.setCurrentColors(colors);
+    } else {
+      this.updateCurrentColors_();
     }
   };
 

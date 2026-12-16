@@ -41,6 +41,7 @@
         // store save path so we can re-save without opening the save dialog
         piskel.savePath = savePath;
         pskl.app.piskelController.setPiskel(piskel);
+        $.publish(Events.PISKEL_SAVED);
       });
     });
   };

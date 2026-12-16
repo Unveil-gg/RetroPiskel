@@ -74,10 +74,12 @@
     sanitize : function (string) {
       var dummyEl = ns.Template._getDummyEl();
       // Apply the unsafe string as text content
-      dummyEl.textContent = string;
+      dummyEl.textContent = string === null || typeof string === 'undefined' ? '' : String(string);
       var sanitizedString = dummyEl.innerHTML;
       dummyEl.innerHTML = '';
-      return sanitizedString;
+      // innerHTML does not escape quotes in text nodes, but templates also use
+      // sanitized values inside attributes.
+      return sanitizedString.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
 
     _getDummyEl : function () {

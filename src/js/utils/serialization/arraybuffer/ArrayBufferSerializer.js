@@ -48,6 +48,7 @@
       var descriptorNameLength = piskel.getDescriptor().name.length;
       var descriptorDescriptionLength = piskel.getDescriptor().description.length;
       var layersLength = piskel.getLayers().length;
+      var serializedHiddenFrames = piskel.hiddenFrames.join('-');
 
       var bytes = 0;
 
@@ -63,6 +64,9 @@
       // Layers meta
       bytes += 1 * 2;
 
+      // Hidden frames meta
+      bytes += 1 * 2;
+
       /********/
       /* DATA */
       /********/
@@ -71,6 +75,9 @@
 
       // Descriptor description
       bytes += descriptorDescriptionLength * 2;
+
+      // Hidden frames
+      bytes += serializedHiddenFrames.length * 2;
 
       // Layers
       for (var i = 0, layers = piskel.getLayers(); i < layers.length; i++) {

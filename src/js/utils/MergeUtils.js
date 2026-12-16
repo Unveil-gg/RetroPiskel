@@ -17,22 +17,26 @@
      * @return {Piskel} The new Piskel instance created
      */
     merge : function (piskel, importedPiskel, options) {
-      var isImportedPiskelBigger =
-          importedPiskel.getWidth() > piskel.getWidth() ||
-          importedPiskel.getHeight() > piskel.getHeight();
+      var targetWidth = options.resize === 'expand' ?
+        Math.max(piskel.getWidth(), importedPiskel.getWidth()) :
+        piskel.getWidth();
+      var targetHeight = options.resize === 'expand' ?
+        Math.max(piskel.getHeight(), importedPiskel.getHeight()) :
+        piskel.getHeight();
 
       // First make sure both the piskel and the imported piskel use the target dimensions.
-      if (isImportedPiskelBigger && options.resize === 'expand') {
+      if (piskel.getWidth() !== targetWidth || piskel.getHeight() !== targetHeight) {
         piskel = pskl.utils.ResizeUtils.resizePiskel(piskel, {
-          width : Math.max(piskel.getWidth(), importedPiskel.getWidth()),
-          height : Math.max(piskel.getHeight(), importedPiskel.getHeight()),
+          width : targetWidth,
+          height : targetHeight,
           origin : options.origin,
           resizeContent: false
         });
-      } else {
+      }
+      if (importedPiskel.getWidth() !== targetWidth || importedPiskel.getHeight() !== targetHeight) {
         importedPiskel = pskl.utils.ResizeUtils.resizePiskel(importedPiskel, {
-          width : piskel.getWidth(),
-          height : piskel.getHeight(),
+          width : targetWidth,
+          height : targetHeight,
           origin : options.origin,
           resizeContent: false
         });

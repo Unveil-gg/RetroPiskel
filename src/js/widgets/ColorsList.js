@@ -143,8 +143,7 @@
     var newIndex = Array.prototype.indexOf.call(colors, colorElement);
     this.palette.move(oldIndex, newIndex);
 
-    this.selectedIndex = newIndex;
-
+    this.selectColor_(newIndex);
     this.refresh_();
   };
 })();

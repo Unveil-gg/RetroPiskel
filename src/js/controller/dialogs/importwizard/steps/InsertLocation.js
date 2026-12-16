@@ -35,13 +35,19 @@
   };
 
   ns.InsertLocation.prototype.onShow = function () {
-    // Initialize the frame picker on show, to be able to calculate correctly the
-    // container's offsetWidth and offsetHeight.
-    this.currentPiskelFramePickerWidget.init();
+    // Initialize the frame picker only once; repeated init adds duplicate listeners.
+    if (!this.framePickerInitialized_) {
+      this.currentPiskelFramePickerWidget.init();
+      this.framePickerInitialized_ = true;
+    }
 
     var currentFrameIndex = this.piskelController.getCurrentFrameIndex();
     this.currentPiskelFramePickerWidget.setFrameIndex(currentFrameIndex + 1);
-    this.currentPiskelFramePickerWidget.setFirstFrameIndex(0);
+    if (this.mergeData.insertMode === ns.InsertLocation.MODES.INSERT) {
+      this.currentPiskelFramePickerWidget.setFirstFrameIndex(1);
+    } else {
+      this.currentPiskelFramePickerWidget.setFirstFrameIndex(0);
+    }
 
     this.superclass.onShow.call(this);
   };

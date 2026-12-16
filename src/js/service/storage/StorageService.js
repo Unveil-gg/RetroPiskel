@@ -90,7 +90,7 @@
   ns.StorageService.prototype.onSaveError_ = function (errorMessage) {
     var errorText = 'Saving failed';
     if (errorMessage) {
-      errorText += ' : ' + errorMessage;
+      errorText += ' : ' + (errorMessage.message || errorMessage);
     }
     $.publish(Events.SHOW_NOTIFICATION, [{
       content : errorText,

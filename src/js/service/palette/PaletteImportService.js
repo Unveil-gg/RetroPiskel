@@ -17,6 +17,14 @@
       reader.read();
     } else {
       console.error('Could not find reader for file : %s', file.name);
+      if (typeof onError === 'function') {
+        onError('Unsupported palette file');
+      } else {
+        $.publish(Events.SHOW_NOTIFICATION, [{
+          content: 'Unsupported palette file: ' + file.name,
+          hideDelay: 5000
+        }]);
+      }
     }
   };
 

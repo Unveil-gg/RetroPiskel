@@ -121,12 +121,12 @@
   ns.CreatePaletteController.prototype.displayErrorMessage_ = function (message) {
     message = 'Could not import palette : ' + message;
     $.publish(Events.SHOW_NOTIFICATION, [{
-      'content' : message
+      'content' : message,
+      'hideDelay' : 2000
     }]);
-    window.setTimeout($.publish.bind($, Events.HIDE_NOTIFICATION), 2000);
   };
 
   ns.CreatePaletteController.prototype.onNameInputChange_ = function (evt) {
-    this.palette.name = pskl.utils.escapeHtml(this.nameInput.value);
+    this.palette.name = this.nameInput.value;
   };
 })();

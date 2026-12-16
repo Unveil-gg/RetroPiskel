@@ -178,7 +178,9 @@
       index = pskl.utils.Dom.getData(el, 'layerIndex');
       var layer = this.piskelController.getLayerAt(parseInt(index, 10));
       var opacity = window.prompt('Set layer opacity (value between 0 and 1)', layer.getOpacity());
-      this.piskelController.setLayerOpacityAt(index, opacity);
+      if (opacity !== null) {
+        this.piskelController.setLayerOpacityAt(index, opacity);
+      }
     } else {
       var containingButton = el.closest('.button');
       if (containingButton && containingButton.classList.contains('button')) {
@@ -194,9 +196,11 @@
 
   ns.LayersListController.prototype.onRenameInput_ = function (evt) {
     var el = evt.target || evt.srcElement;
-    if (evt.key === 'Enter') {
+    if (evt.type === 'blur') {
       this.finishRenamingCurrentLayer_(el, el.value);
-    } else if (!evt.key || evt.key === 'Escape') {
+    } else if (evt.key === 'Enter') {
+      this.finishRenamingCurrentLayer_(el, el.value);
+    } else if (evt.key === 'Escape') {
       this.finishRenamingCurrentLayer_(el);
     }
   };

@@ -38,6 +38,7 @@
 
     pskl.utils.serialization.Deserializer.deserialize(JSON.parse(piskelString), function (piskel) {
       pskl.app.piskelController.setPiskel(piskel);
+      $.publish(Events.PISKEL_SAVED);
     });
   };
 

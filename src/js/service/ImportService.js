@@ -62,8 +62,13 @@
         });
 
         var piskel;
-        if (importType === 'single' || images.length > 1) {
-          // Single image import or animated gif
+        if (images.length > 1) {
+          // Animated GIFs are always imported frame by frame, at their own size.
+          piskel = this.createPiskelFromImages_(
+            images, name, images[0].width, images[0].height, smoothing
+          );
+        } else if (importType === 'single') {
+          // Single image import
           piskel = this.createPiskelFromImages_(images, name, frameSizeX, frameSizeY, smoothing);
         } else {
           // Spritesheet

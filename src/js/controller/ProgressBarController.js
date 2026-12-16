@@ -16,11 +16,15 @@
   };
 
   ns.ProgressBarController.prototype.showProgress_ = function (event, progressInfo) {
+    if (this.showProgressTimer_) {
+      window.clearTimeout(this.showProgressTimer_);
+    }
     this.removeProgressBar_();
     this.showProgressTimer_ = window.setTimeout(this.onTimerExpired_.bind(this, progressInfo), 300);
   };
 
   ns.ProgressBarController.prototype.onTimerExpired_ = function (progressInfo) {
+    this.showProgressTimer_ = 0;
     var progressBarHtml = pskl.utils.Template.replace(this.template, {
       name : progressInfo.name,
       status : 0
@@ -46,6 +50,7 @@
   ns.ProgressBarController.prototype.hideProgress_ = function (event, progressInfo) {
     if (this.showProgressTimer_) {
       window.clearTimeout(this.showProgressTimer_);
+      this.showProgressTimer_ = 0;
     }
     this.removeProgressBar_();
   };

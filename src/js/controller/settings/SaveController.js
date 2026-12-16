@@ -98,6 +98,16 @@
   };
 
   ns.SaveController.prototype.saveTo_ = function (methodName, saveAsNew) {
+    var name = this.nameInput.value.trim();
+    if (!name) {
+      $.publish(Events.SHOW_NOTIFICATION, [{
+        'content': 'Please enter a name for the sprite',
+        'hideDelay': 3000
+      }]);
+      return;
+    }
+    this.nameInput.value = name;
+
     var piskel = this.piskelController.getPiskel();
     piskel.setDescriptor(this.getDescriptor_());
     pskl.app.storageService[methodName](piskel, !!saveAsNew).then(this.onSaveSuccess_);

@@ -67,7 +67,6 @@
 
     if (this.isMultipleFiles_) {
       this.piskelController.addFrameAtCurrentIndex();
-      this.piskelController.selectNextFrame();
     } else if (importedImage.width > piskelWidth || importedImage.height > piskelHeight) {
       // For single file imports, if the file is too big, trigger the import wizard.
       $.publish(Events.DIALOG_SHOW, {

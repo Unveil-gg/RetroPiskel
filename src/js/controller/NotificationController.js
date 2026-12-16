@@ -1,7 +1,9 @@
 (function () {
   var ns = $.namespace('pskl.controller');
 
-  ns.NotificationController = function () {};
+  ns.NotificationController = function () {
+    this.timeoutId_ = 0;
+  };
 
   /**
    * @public
@@ -20,14 +22,16 @@
     var message = document.createElement('div');
     message.id = 'user-message';
     message.className = 'user-message';
-    message.innerHTML = messageInfo.content;
+    var content = messageInfo.content || '';
+    message.innerHTML = messageInfo.allowHtml ?
+      content : pskl.utils.escapeHtml(content);
     message.innerHTML = message.innerHTML + '<div title="Close message" class="close">x</div>';
     document.body.appendChild(message);
 
     message.querySelector('.close').addEventListener('click', this.removeMessage_.bind(this));
 
     if (messageInfo.hideDelay) {
-      window.setTimeout(this.removeMessage_.bind(this), messageInfo.hideDelay);
+      this.timeoutId_ = window.setTimeout(this.removeMessage_.bind(this), messageInfo.hideDelay);
     }
   };
 
@@ -35,6 +39,10 @@
    * @private
    */
   ns.NotificationController.prototype.removeMessage_ = function (evt) {
+    if (this.timeoutId_) {
+      window.clearTimeout(this.timeoutId_);
+      this.timeoutId_ = 0;
+    }
     var message = document.querySelector('#user-message');
     if (message) {
       message.parentNode.removeChild(message);

@@ -16,7 +16,7 @@
 
   ns.AbstractPaletteFileReader.prototype.onFileLoaded_ = function (content) {
     var text = pskl.utils.Base64.toText(content);
-    var lines = text.match(/[^\r\n]+/g);
+    var lines = text.match(/[^\r\n]+/g) || [];
 
     var colorLines = lines.filter(function (l) {
       return this.colorLineRegexp.test(l);
@@ -29,7 +29,7 @@
       var palette = new pskl.model.Palette(uuid, this.file.name, colors);
       this.onSuccess(palette);
     } else {
-      this.onError();
+      this.onError('No colors found in palette file');
     }
   };
 })();

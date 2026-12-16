@@ -6,16 +6,20 @@
       var clonedFrames = layer.getFrames().map(function (frame) {
         return frame.clone();
       });
-      return pskl.model.Layer.fromFrames(layer.getName() + ' (clone)', clonedFrames);
+      var clone = pskl.model.Layer.fromFrames(layer.getName() + ' (clone)', clonedFrames);
+      clone.setOpacity(layer.getOpacity());
+      return clone;
     },
 
     mergeLayers : function (layerA, layerB) {
       var framesA = layerA.getFrames();
       var framesB = layerB.getFrames();
-      var mergedFrames = [];
-      framesA.forEach(function (frame, index) {
+      var mergedFrames = framesA.map(function (frame, index) {
         var otherFrame = framesB[index];
-        mergedFrames.push(pskl.utils.FrameUtils.merge([otherFrame, frame]));
+        var mergedCanvas = pskl.utils.LayerUtils.flattenFrameAt([layerB, layerA], index, true);
+        return pskl.utils.FrameUtils.createFromCanvas(
+          mergedCanvas, 0, 0, mergedCanvas.width, mergedCanvas.height, true
+        );
       });
       var mergedLayer = pskl.model.Layer.fromFrames(layerA.getName(), mergedFrames);
       return mergedLayer;

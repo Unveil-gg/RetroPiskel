@@ -18,6 +18,7 @@
 
     this.selection = null;
     this.hasSelection = false;
+    this.isMovingContent_ = false;
 
     this.tooltipDescriptors = [
       {description : 'Drag the selection to move it. You may switch to other layers and frames.'},
@@ -53,6 +54,9 @@
       this.mode = 'moveSelection';
       if (event.shiftKey && !this.isMovingContent_) {
         this.isMovingContent_ = true;
+        if (pskl.app.selectionManager) {
+          pskl.app.selectionManager.setMovingContent_(true, this);
+        }
         $.publish(Events.CLIPBOARD_CUT);
         this.drawSelectionOnOverlay_(overlay);
       }
@@ -116,9 +120,15 @@
    * typically by clicking outside of the selected area.
    */
   ns.BaseSelect.prototype.commitSelection = function () {
-    if (this.isMovingContent_) {
-      $.publish(Events.CLIPBOARD_PASTE);
+    var selectionManager = pskl.app.selectionManager;
+    var isMoving = this.isMovingContent_ ||
+      (selectionManager && selectionManager.isMovingContent_);
+    if (isMoving) {
       this.isMovingContent_ = false;
+      if (selectionManager) {
+        selectionManager.setMovingContent_(false);
+      }
+      $.publish(Events.CLIPBOARD_PASTE);
     }
 
     // Clean previous selection:

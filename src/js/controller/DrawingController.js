@@ -49,6 +49,7 @@
     this.previousMousemoveTime = 0;
     this.currentToolBehavior = null;
     this.resizeObserver = null;
+    this.lastTouchTime_ = 0;
   };
 
   ns.DrawingController.prototype.init = function () {
@@ -92,9 +93,9 @@
     window.addEventListener('mouseup', this.onMouseup_.bind(this));
     window.addEventListener('mousemove', this.onMousemove_.bind(this));
     window.addEventListener('keyup', this.onKeyup_.bind(this));
-    window.addEventListener('touchstart', this.onTouchstart_.bind(this));
-    window.addEventListener('touchmove', this.onTouchmove_.bind(this));
-    window.addEventListener('touchend', this.onTouchend_.bind(this));
+    this.container.addEventListener('touchstart', this.onTouchstart_.bind(this));
+    this.container.addEventListener('touchmove', this.onTouchmove_.bind(this));
+    this.container.addEventListener('touchend', this.onTouchend_.bind(this));
 
     // Deactivate right click:
     document.body.addEventListener('contextmenu', this.onCanvasContextMenu_.bind(this));
@@ -108,10 +109,14 @@
   };
 
   ns.DrawingController.prototype.relayout_ = function () {
-    var initialWidth = this.compositeRenderer.getDisplaySize().width;
+    var initialSize = this.compositeRenderer.getDisplaySize();
+    var newWidth = this.getContainerWidth_();
+    var newHeight = this.getContainerHeight_();
 
-    this.compositeRenderer.setDisplaySize(this.getContainerWidth_(), this.getContainerHeight_());
-    var ratio = this.compositeRenderer.getDisplaySize().width / initialWidth;
+    this.compositeRenderer.setDisplaySize(newWidth, newHeight);
+    var widthRatio = newWidth / initialSize.width;
+    var heightRatio = newHeight / initialSize.height;
+    var ratio = Math.min(widthRatio, heightRatio);
     var newZoom = ratio * this.compositeRenderer.getZoom();
     this.compositeRenderer.setZoom(newZoom);
 
@@ -141,15 +146,18 @@
   };
 
   ns.DrawingController.prototype.onTouchstart_ = function (event) {
+    this.lastTouchTime_ = Date.now();
     this.onMousedown_(event);
   };
 
   ns.DrawingController.prototype.onTouchmove_ = function (event) {
+    this.lastTouchTime_ = Date.now();
     this.onMousemove_(event);
     event.preventDefault();
   };
 
   ns.DrawingController.prototype.onTouchend_ = function (event) {
+    this.lastTouchTime_ = Date.now();
     this.onMouseup_(event);
   };
 
@@ -157,6 +165,9 @@
    * @private
    */
   ns.DrawingController.prototype.onMousedown_ = function (event) {
+    if (event.type === 'mousedown' && (Date.now() - this.lastTouchTime_) < 500) {
+      return;
+    }
     $.publish(Events.MOUSE_EVENT, [event, this]);
     var frame = this.piskelController.getCurrentFrame();
     var coords = this.getSpriteCoordinates(event.clientX, event.clientY);
@@ -326,6 +337,9 @@
    * @private
    */
   ns.DrawingController.prototype.onMouseup_ = function (event) {
+    if (event.type === 'mouseup' && (Date.now() - this.lastTouchTime_) < 500) {
+      return;
+    }
     if (!this.isClicked) {
       return;
     }
