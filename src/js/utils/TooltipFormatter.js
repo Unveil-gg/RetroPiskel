@@ -8,8 +8,8 @@
     if (shortcut) {
       var displayKey = shortcut.getDisplayKey();
       if (pskl.utils.UserAgent.isMac) {
-        displayKey = displayKey.replace(/alt\+/gi, 'option+')
-                             .replace(/ctrl\+/gi, 'cmd+');
+        displayKey = displayKey.replace(/alt\+/gi, 'option+');
+        displayKey = displayKey.replace(/ctrl\+/gi, 'cmd+');
       }
       shortcut = '(' + displayKey + ')';
     } else {

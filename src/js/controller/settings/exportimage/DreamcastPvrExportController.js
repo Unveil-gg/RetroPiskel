@@ -107,9 +107,9 @@
     for (var f = 0; f < frameCount; f++) {
       var data = this.generatePvrData_(f, format, includeTwiddle, includeGbix);
       if (data) {
-        var fileName = frameCount > 1
-          ? baseName + '_' + f + '.pvr'
-          : baseName + '.pvr';
+        var fileName = frameCount > 1 ?
+          baseName + '_' + f + '.pvr' :
+          baseName + '.pvr';
         var blob = new Blob([data], {type: 'application/octet-stream'});
         pskl.utils.FileUtils.downloadAsFile(blob, fileName);
 
@@ -133,9 +133,9 @@
     for (var f = 0; f < frameCount; f++) {
       var data = this.generateRawData_(f, format);
       if (data) {
-        var fileName = frameCount > 1
-          ? baseName + '_' + f + '.bin'
-          : baseName + '.bin';
+        var fileName = frameCount > 1 ?
+          baseName + '_' + f + '.bin' :
+          baseName + '.bin';
         var blob = new Blob([data], {type: 'application/octet-stream'});
         pskl.utils.FileUtils.downloadAsFile(blob, fileName);
 
@@ -171,9 +171,9 @@
     }
 
     // Calculate buffer size
-    var headerSize = includeGbix
-      ? DC.GBIX_HEADER_SIZE + DC.PVRT_HEADER_SIZE
-      : DC.PVRT_HEADER_SIZE;
+    var headerSize = includeGbix ?
+      DC.GBIX_HEADER_SIZE + DC.PVRT_HEADER_SIZE :
+      DC.PVRT_HEADER_SIZE;
     var dataSize = width * height * DC.BYTES_PER_PIXEL;
     var totalSize = headerSize + dataSize;
 
@@ -205,9 +205,9 @@
     offset += 1;
 
     // Data format byte
-    var dataFormatCode = twiddle
-      ? DC.DATA_FORMAT_TWIDDLED
-      : DC.DATA_FORMAT_RECTANGLE;
+    var dataFormatCode = twiddle ?
+      DC.DATA_FORMAT_TWIDDLED :
+      DC.DATA_FORMAT_RECTANGLE;
     view.setUint8(offset, dataFormatCode);
     offset += 1;
 
