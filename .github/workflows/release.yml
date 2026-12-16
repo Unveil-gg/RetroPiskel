@@ -1,5 +1,16 @@
 name: Desktop Release
 
+# Required Secrets (for macOS signing/notarization):
+#   - APPLE_CERTIFICATE_P12_BASE64: Base64-encoded .p12 certificate
+#   - APPLE_CERTIFICATE_PASSWORD: Password for the .p12 file
+#   - APPLE_ID: Apple ID email for notarization
+#   - APPLE_TEAM_ID: Apple Developer Team ID
+#   - APPLE_APP_PASSWORD: App-specific password for notarization
+#   - CODESIGN_IDENTITY: e.g., "Developer ID Application: Name (TEAMID)"
+#
+# Signing and notarization run on v* tag builds. If the secrets are
+# missing, those steps are skipped and unsigned builds are still produced.
+
 on:
   push:
     branches:
@@ -78,6 +89,74 @@ jobs:
 
       - name: Build macOS x64 and arm64
         run: npm run build:mac-all
+
+      - name: Import signing certificate
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE_P12_BASE64" ]; then
+            echo "No signing certificate configured, skipping"
+            exit 0
+          fi
+
+          KEYCHAIN_PATH=$RUNNER_TEMP/signing.keychain-db
+          KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          CERT_PATH=$RUNNER_TEMP/certificate.p12
+          echo "$APPLE_CERTIFICATE_P12_BASE64" | base64 --decode > "$CERT_PATH"
+
+          security import "$CERT_PATH" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -A \
+            -t cert \
+            -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> $GITHUB_ENV
+
+      - name: Sign macOS app bundles
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          CODESIGN_IDENTITY: ${{ secrets.CODESIGN_IDENTITY }}
+        run: |
+          if [ -z "$CODESIGN_IDENTITY" ]; then
+            echo "No signing identity configured, skipping"
+            exit 0
+          fi
+
+          bash ./scripts/codesign.sh "dest/desktop/osx-x64/RetroPiskel.app"
+          bash ./scripts/codesign.sh "dest/desktop/osx-arm64/RetroPiskel.app"
+
+      - name: Notarize macOS app bundles
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [ -z "$APPLE_ID" ] || [ -z "$APPLE_TEAM_ID" ] || \
+             [ -z "$APPLE_APP_PASSWORD" ]; then
+            echo "Notarization credentials not configured, skipping"
+            exit 0
+          fi
+
+          bash ./scripts/notarize.sh "dest/desktop/osx-x64/RetroPiskel.app"
+          bash ./scripts/notarize.sh "dest/desktop/osx-arm64/RetroPiskel.app"
+
+      - name: Cleanup keychain
+        if: always()
+        run: |
+          if [ -n "$KEYCHAIN_PATH" ] && [ -f "$KEYCHAIN_PATH" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
 
       - name: Archive macOS x64
         run: ditto -c -k --sequesterRsrc --keepParent "dest/desktop/osx-x64/RetroPiskel.app" "RetroPiskel-${{ github.ref_name }}-macos-x64.zip"
