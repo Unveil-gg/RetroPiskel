@@ -41,12 +41,12 @@ fi
 
 ENTITLEMENTS="${ENTITLEMENTS:-$PROJECT_ROOT/RetroPiskel.entitlements}"
 
+ENTITLEMENTS_ARGS=()
 if [ -f "$ENTITLEMENTS" ]; then
-    ENTITLEMENTS_ARG="--entitlements $ENTITLEMENTS"
+    ENTITLEMENTS_ARGS=(--entitlements "$ENTITLEMENTS")
 else
     echo "Warning: Entitlements file not found at $ENTITLEMENTS"
     echo "Proceeding without entitlements..."
-    ENTITLEMENTS_ARG=""
 fi
 
 echo "=== RetroPiskel Code Signing ==="
@@ -57,9 +57,8 @@ echo ""
 
 sign_item() {
     echo "  Signing: $1"
-    # shellcheck disable=SC2086
     codesign --force --options runtime --timestamp \
-        $ENTITLEMENTS_ARG \
+        "${ENTITLEMENTS_ARGS[@]}" \
         --sign "$CODESIGN_IDENTITY" "$1"
 }
 
@@ -71,22 +70,21 @@ codesign --remove-signature "$APP_PATH" 2>/dev/null || true
 echo "Signing nested dylibs..."
 while IFS= read -r -d '' lib; do
     sign_item "$lib"
-done < <(find "$APP_PATH/Contents" -type f \( -name "*.dylib" -o -name "*.so" \))
+done < <(find "$APP_PATH/Contents" -type f \( -name "*.dylib" -o -name "*.so" \) -print0)
 
 echo "Signing helper apps..."
 while IFS= read -r -d '' helper; do
     sign_item "$helper"
-done < <(find "$APP_PATH/Contents/Frameworks" -type d -name "*.app" -prune)
+done < <(find "$APP_PATH/Contents/Frameworks" -type d -name "*.app" -prune -print0)
 
 echo "Signing frameworks..."
 while IFS= read -r -d '' framework; do
     sign_item "$framework"
-done < <(find "$APP_PATH/Contents/Frameworks" -type d -name "*.framework" -prune)
+done < <(find "$APP_PATH/Contents/Frameworks" -type d -name "*.framework" -prune -print0)
 
 echo "Signing main app bundle..."
-# shellcheck disable=SC2086
 codesign --force --options runtime --timestamp \
-    $ENTITLEMENTS_ARG \
+    "${ENTITLEMENTS_ARGS[@]}" \
     --sign "$CODESIGN_IDENTITY" "$APP_PATH"
 
 echo ""

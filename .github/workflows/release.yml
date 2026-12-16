@@ -33,6 +33,7 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci
+      - run: bash -n scripts/codesign.sh scripts/notarize.sh
       - run: npx playwright install --with-deps
       - run: npm run test-ci
 
