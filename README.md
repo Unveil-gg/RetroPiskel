@@ -2,69 +2,139 @@ RetroPiskel
 ===========
 
 [![Discord](https://img.shields.io/badge/discord-join%20server-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/gaZ5XuPhz)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 
 Retro console sprite editor - Based on [Piskel](https://github.com/piskelapp/piskel)
 
 ![RetroPiskel Screenshot](docs/screenshot.png)
 
-RetroPiskel is a fork of Piskel enhanced for creating sprites targeting retro game consoles.
-It maintains full compatibility with original Piskel functionality while adding specialized
-workflows for retro console development.
+RetroPiskel is a fork of Piskel enhanced for creating sprites targeting retro
+game consoles. It keeps the full Piskel drawing workflow (layers, frames, onion
+skin, preview, palettes, transforms) and adds console-aware palettes, tile
+validation, and native asset exports.
 
 ## Retro Console Support
 
-### NES / Famicom
-- **CHR Export**: Export sprites directly to `.chr` format ([spec](https://wiki.xxiivv.com/site/chr_format.html))
-- **NES Mode**: Optional mode that constrains palette to official NES colors
-- **4-Color Validation**: Warns when sprites exceed 3 colors + transparent
-- **8×8 Tile Alignment**: Dimension validation for proper tile alignment
+Choose a target in **Preferences → Misc → Console Target**. The active mode
+checks colors and tile alignment and adds its export tab in **Settings → Export**.
 
-*More consoles coming soon...*
+| Mode | Palette | Colors per tile | Exports | Tile size |
+|------|---------|-----------------|---------|-----------|
+| Standard (Original Piskel) | Unrestricted | Unlimited | Base tabs only | None |
+| NES / Famicom | Fixed 54-color NES palette | 3 + transparent | `.chr` (2BPP planar) | 8×8 |
+| Game Boy (DMG) | Fixed 4-shade green palette | 3 + transparent | `.2bpp` | 8×8 |
+| Game Boy Color | RGB555 (32,768 colors) | 3 + transparent | `.2bpp`, `.pal` | 8×8 |
+| SNES / Super Famicom | RGB555 (32,768 colors) | 15 + transparent | `.4bpp`, `.pal` | 8×8 |
+| Sega Genesis / Mega Drive | RGB333 (512 colors) | 15 + transparent | `.4bpp`, `.pal` (CRAM) | 8×8 |
+| Sega Master System | Fixed RGB222 (64 colors) | 15 + transparent | `.4bpp`, `.pal` (CRAM) | 8×8 |
+| Sega Game Gear | RGB444 (4,096 colors) | 15 + transparent | `.4bpp`, `.pal` (12-bit CRAM) | 8×8 |
+| GBA (4bpp) | RGB555 (32,768 colors) | 15 + transparent | `.4bpp`, `.pal` | 8×8 |
+| GBA (8bpp) | RGB555 (32,768 colors) | 255 + transparent | `.8bpp`, `.pal` | 8×8 |
+| Sega Dreamcast | ARGB1555 / RGB565 / ARGB4444 | No limit | `.pvr` (twiddled), raw `.bin` | Power-of-two, up to 1024 |
+| MSX (TMS9918) | Fixed 15-color TMS9918 palette | 1 + transparent | `.1bpp`, `.clr` | 8×8 or 16×16 |
+| MSX2 (V9938) | RGB333 (512 colors) | 15 + transparent | `.4bpp`, `.pal` | 8×8 or 16×16 |
+| MSX2+ (V9958) | RGB333 (512 colors) | 15 + transparent | `.4bpp`, `.pal` | 8×8 or 16×16 |
 
-## About RetroPiskel
+Notes:
 
-### Built with
+- Fixed-palette modes validate colors against the console palette. RGB555,
+  RGB333 and RGB444 modes snap colors to the console color space on export.
+- Console modes validate color count and tile alignment and show soft warnings
+  when switching modes or resizing a non-empty sprite.
+- Console-specific exports render at 1:1 pixel scale and concatenate every frame
+  into one file. Scale and layout controls apply to the PNG, GIF and ZIP tabs.
+- Dreamcast textures must be power-of-two dimensions up to 1024 and support
+  twiddled PVR output (optionally with a GBIX header) or raw 16-bit pixel data.
+- MSX sprites support 8×8 or 16×16 sizes; MSX1 exports use a 1BPP pattern file
+  plus a `.clr` color table.
 
-The Piskel editor is purely built in **JavaScript, HTML and CSS**.
+Base export tabs are always available: PNG sprite sheet and individual frames,
+animated GIF, ZIP of PNG frames, BMP, C array, SVG (animated when multiple
+frames are enabled), plus data-URI export.
 
-We also use the following **libraries** :
-* [spectrum](https://github.com/bgrins/spectrum) : awesome standalone colorpicker
-* [gifjs](https://jnordberg.github.io/gif.js/) : generate animated GIFs in javascript, using webworkers
-* [supergif](https://github.com/buzzfeed/libgif-js) : modified version of SuperGif to parse and import GIFs
-* [jszip](https://github.com/Stuk/jszip) : create, read and edit .zip files with Javascript
-* [canvas-toBlob](https://github.com/eligrey/canvas-toBlob.js/) : shim for canvas toBlob
-* [jquery](https://jquery.com/) : used sporadically in the application
-* [bootstrap-tooltip](https://getbootstrap.com/javascript/#tooltips) : nice tooltips
-* [playwright](https://playwright.dev/): End to end testing
+## Development
 
-As well as some **icons** from the [Noun Project](https://thenounproject.com/) :
-* Folder by Simple Icons from The Noun Project
-* (and probably one or two others)
+### Getting started
 
-### Browser Support
+```bash
+git clone https://github.com/Unveil-gg/RetroPiskel.git
+cd RetroPiskel
+npm install
+npm run dev     # serves the debug build at http://localhost:9901/?debug
+```
 
-Piskel supports the following browsers:
-* **Chrome** (latest)
-* **Firefox** (latest)
-* **Edge** (latest)
-* **Brave** (latest) but **only if canvas fingerprinting is disabled** ([more info](https://github.com/piskelapp/piskel/wiki/About-canvas%E2%80%90based-browser-fingerprinting-and-Brave-browser))
+`npm run prod` serves the production build at http://localhost:9001.
+
+### Tests
+
+```bash
+npm run unit-tests   # Karma + Jasmine
+npm run e2e          # Playwright (run npx playwright install once)
+npm run test         # unit tests, then end-to-end tests
+```
+
+CI runs `npm run test-ci` on pushes to `master` through GitHub Actions.
+
+### Desktop builds
+
+Desktop apps are built with NW.js through Grunt:
+
+```bash
+npm run build:desktop     # Windows and Linux
+npm run build:mac         # macOS Intel
+npm run build:mac-arm     # macOS Apple Silicon
+npm run build:all         # everything above
+```
+
+Standalone `.piskel` files stay compatible with original Piskel.
+
+### Browser support
+
+RetroPiskel supports the following browsers:
+
+- **Chrome** (latest)
+- **Firefox** (latest)
+- **Edge** (latest)
+- **Brave** (latest) but **only if canvas fingerprinting is disabled**
+  ([more info](https://github.com/piskelapp/piskel/wiki/About-canvas%E2%80%90based-browser-fingerprinting-and-Brave-browser))
 
 ### Mobile/Tablets
 
-There is no support for mobile.
+There is no support for mobile or tablets.
 
-### Offline builds
+## Contributing
 
-Offline builds are available. More details in the [dedicated wiki page](https://github.com/piskelapp/piskel/wiki/Desktop-applications).
+Help is always welcome!
 
-## Contributing ?
+- **Issues**: Found a problem or want to request a feature?
+  [Open an issue](https://github.com/Unveil-gg/RetroPiskel/issues).
+- **Pull requests**: Fork the repository, make your change, and run the test
+  suites before opening a pull request.
 
-Help is always welcome !
+RetroPiskel is an independent fork; report RetroPiskel issues in this
+repository. Original [Piskel](https://github.com/piskelapp/piskel) issues that
+apply to the shared editor may still be useful background. The app still reads
+and writes standard `.piskel` files and keeps Piskel's core features intact.
 
-* **Issues** : Found a problem when using the application, want to request a feature, [open an issue](https://github.com/Unveil-gg/RetroPiskel/issues).
-* **Development** : Have a look at the [wiki](https://github.com/piskelapp/piskel/wiki) to set up the development environment (for now, same as original Piskel).
+## Credits
 
-> Note: [issues](https://github.com/piskelapp/piskel/issues) from the original Piskel apply to RetroPiskel. You may work on them if applicable, targeting issues below #1231.
+RetroPiskel is based on [Piskel](https://github.com/piskelapp/piskel) by Julian
+Descottes and contributors, and is built with **JavaScript, HTML and CSS**.
+
+Libraries and tools:
+
+- [spectrum](https://github.com/bgrins/spectrum): standalone color picker
+- [gif.js](https://github.com/jnordberg/gif.js): animated GIFs with web workers
+- [libgif-js](https://github.com/buzzfeed/libgif-js): GIF parsing and import
+- [JSZip](https://github.com/Stuk/jszip): create and edit ZIP files
+- [jQuery](https://jquery.com/): used in the application UI
+- [Bootstrap tooltips](https://getbootstrap.com/docs/3.4/javascript/#tooltips)
+- [Playwright](https://playwright.dev/): end-to-end testing
+
+Some **icons** come from the [Noun Project](https://thenounproject.com/):
+
+- Folder by Simple Icons from The Noun Project
+- (and probably one or two others)
 
 ## License
 

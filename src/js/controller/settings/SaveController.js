@@ -68,8 +68,8 @@
       this.isPublicCheckbox.setAttribute('checked', true);
     }
 
-    if (!pskl.app.isLoggedIn()) {
-      var isPublicCheckboxContainer = document.querySelector('.save-public-section');
+    var isPublicCheckboxContainer = document.querySelector('.save-public-section');
+    if (isPublicCheckboxContainer) {
       isPublicCheckboxContainer.style.display = 'none';
     }
   };

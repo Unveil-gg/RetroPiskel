@@ -1,5 +1,5 @@
 {
-  "name": "RetroPiskel",
+  "name": "retropiskel",
   "version": "0.1.0",
   "description": "Retro console sprite editor - Based on Piskel",
   "author": "Julian Descottes <julian.descottes@gmail.com>",
@@ -7,11 +7,11 @@
     "Edgar San Martin, Jr",
     "Vincent Renaudin"
   ],
-  "homepage": "http://github.com/unveil-gg/RetroPiskel",
+  "homepage": "https://github.com/Unveil-gg/RetroPiskel",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "http://github.com/unveil-gg/RetroPiskel.git"
+    "url": "https://github.com/Unveil-gg/RetroPiskel.git"
   },
   "files": [
     "dest/prod",
@@ -29,8 +29,6 @@
     "format": "grunt eslint --fix",
     "preversion": "grunt test build",
     "postversion": "git push && git push --tags && npm publish",
-    "release": "grunt && node ./bin/copy-to-piskel-website",
-    "release-piskel-web": "grunt && node ./bin/copy-to-piskel-web",
     "build:desktop": "grunt desktop",
     "build:mac": "grunt desktop-mac",
     "build:mac-arm": "grunt desktop-mac-arm",
@@ -40,7 +38,7 @@
     "e2e:interactive": "npx playwright test --ui",
     "unit-tests": "karma start",
     "unit-tests:watch": "karma start --auto-watch --no-single-run",
-    "test": "npm run unit-tests; npm run e2e",
+    "test": "npm run unit-tests && npm run e2e",
     "test-ci": "bash ./run-test-ci.sh"
   },
   "devDependencies": {

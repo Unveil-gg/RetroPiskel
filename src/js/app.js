@@ -129,9 +129,6 @@
       this.desktopStorageService = new pskl.service.storage.DesktopStorageService(this.piskelController);
       this.desktopStorageService.init();
 
-      this.galleryStorageService = new pskl.service.storage.GalleryStorageService(this.piskelController);
-      this.galleryStorageService.init();
-
       this.storageService = new pskl.service.storage.StorageService(this.piskelController);
       this.storageService.init();
 
@@ -230,11 +227,6 @@
         pskl.app.shortcutService.registerShortcut(pskl.service.keyboard.Shortcuts.DEBUG.RELOAD_STYLES,
           window.reloadStyles);
       }
-    },
-
-    // TODO: Remove this method and connected code.
-    isLoggedIn: function () {
-      return false;
     },
 
     initTooltips_: function () {

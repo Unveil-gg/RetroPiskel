@@ -1,15 +1,15 @@
-# Piskel CLI
+# RetroPiskel CLI
 
-Wraps the Piskel pixel editing application to enable similar export options via the command line.
+Wraps the RetroPiskel pixel editing application to enable similar export options via the command line.
 
 ## Installation
 
-Option 1: Globally install Piskel
+Option 1: Globally install RetroPiskel
 ```
-npm install -g https://github.com/piskelapp/piskel/tarball/master
+npm install -g https://github.com/Unveil-gg/RetroPiskel/tarball/master
 ```
 
-Option 2: Clone and install Piskel normally and then run npm link inside the installation root
+Option 2: Clone and install RetroPiskel normally and then run npm link inside the installation root
 
 ## Usage
 

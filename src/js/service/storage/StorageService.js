@@ -23,10 +23,6 @@
     return this.savingFlag_;
   };
 
-  ns.StorageService.prototype.saveToGallery = function (piskel) {
-    return this.delegateSave_(pskl.app.galleryStorageService, piskel);
-  };
-
   // @deprecated, use saveToIndexedDb unless indexedDb is not available.
   ns.StorageService.prototype.saveToLocalStorage = function (piskel) {
     return this.delegateSave_(pskl.app.localStorageService, piskel);
@@ -62,10 +58,8 @@
 
   ns.StorageService.prototype.onSaveKey_ = function (charkey) {
     var piskel = this.piskelController.getPiskel();
-    if (pskl.app.isLoggedIn()) {
-      this.saveToGallery(this.piskelController.getPiskel());
-    } else if (pskl.utils.Environment.detectNodeWebkit()) {
-      this.saveToDesktop(this.piskelController.getPiskel());
+    if (pskl.utils.Environment.detectNodeWebkit()) {
+      this.saveToDesktop(piskel);
     } else {
       // saveToLocalStorage might display a native confirm dialog
       // on Firefox, the native 'save' window will then be displayed

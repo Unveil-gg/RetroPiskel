@@ -28,12 +28,12 @@
     // Set initial visibility based on console mode
     this.updateColorReplaceSettingVisibility_();
 
-    this.backgroundContainer = document.querySelector('.background-picker-wrapper');
-    this.addEventListener(this.backgroundContainer, 'click', this.onBackgroundClick_);
+    this.backgroundContainer_ = document.querySelector('.background-picker-wrapper');
+    this.addEventListener(this.backgroundContainer_, 'click', this.onBackgroundClick_);
 
     // Highlight selected background :
     var background = pskl.UserSettings.get(pskl.UserSettings.CANVAS_BACKGROUND);
-    var selectedBackground = this.backgroundContainer.querySelector('[data-background=' + background + ']');
+    var selectedBackground = this.backgroundContainer_.querySelector('[data-background=' + background + ']');
     if (selectedBackground) {
       selectedBackground.classList.add('selected');
     }
@@ -65,7 +65,7 @@
     var background = target.dataset.background;
     if (background) {
       pskl.UserSettings.set(pskl.UserSettings.CANVAS_BACKGROUND, background);
-      var selected = this.backgroundContainer.querySelector('.selected');
+      var selected = this.backgroundContainer_.querySelector('.selected');
       if (selected) {
         selected.classList.remove('selected');
       }
@@ -101,7 +101,7 @@
 
   ns.MiscPreferencesController.prototype.updateLayerOpacityText_ = function (opacity) {
     var layerOpacityText = document.querySelector('.layer-opacity-text');
-    layerOpacityText.innerHTML = (opacity * 1).toFixed(2);
+    layerOpacityText.textContent = parseFloat(opacity).toFixed(2);
   };
 
   /**

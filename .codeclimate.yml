@@ -22,4 +22,4 @@ exclude_paths:
   - bin/
   - misc/
   - src/js/lib/
-  - test/
+  - tests/

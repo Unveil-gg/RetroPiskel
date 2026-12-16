@@ -4,7 +4,7 @@
   ns.PiskelFileUtils = {
     FAILURE : {
       EMPTY : 'No data found in piskel file',
-      INVALID : 'Invalid piskel file, contact us on twitter @piskelapp',
+      INVALID : 'Invalid piskel file',
       DESERIALIZATION : 'Piskel data deserialization failed'
     },
 
@@ -48,7 +48,6 @@
         return;
       }
 
-      var piskel = serializedPiskel.piskel;
       pskl.utils.serialization.Deserializer.deserialize(serializedPiskel, onSuccess, function () {
         onError(ns.PiskelFileUtils.FAILURE.DESERIALIZATION);
       });

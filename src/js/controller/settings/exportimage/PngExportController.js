@@ -202,7 +202,7 @@
     var json = {
       'frames': frames,
       'meta': {
-        'app': 'https://github.com/piskelapp/piskel/',
+        'app': 'https://github.com/Unveil-gg/RetroPiskel/',
         'version': '1.0',
         'image': image,
         'format': 'RGBA8888',
