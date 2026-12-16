@@ -77,14 +77,21 @@ CI runs `npm run test-ci` on pushes to `master` through GitHub Actions.
 
 ### Desktop builds
 
-Desktop apps are built with NW.js through Grunt:
+Desktop apps are built with NW.js through Grunt. Outputs are written under
+`dest/desktop/<platform>-<arch>/`:
 
 ```bash
-npm run build:desktop     # Windows and Linux
+npm run build:win         # Windows x64
 npm run build:mac         # macOS Intel
 npm run build:mac-arm     # macOS Apple Silicon
-npm run build:all         # everything above
+npm run build:mac-all     # macOS Intel + Apple Silicon
+npm run build:desktop     # Windows + Linux
+npm run build:all         # Windows, Linux, macOS Intel + Apple Silicon
 ```
+
+Pushing a `v*` tag runs the tag-gated Desktop Release workflow: it runs the
+test suite, builds Windows x64 and macOS x64/arm64, and attaches the zipped
+builds to the GitHub release.
 
 Standalone `.piskel` files stay compatible with original Piskel.
 

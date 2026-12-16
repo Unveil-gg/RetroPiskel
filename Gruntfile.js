@@ -267,10 +267,10 @@ module.exports = function (grunt) {
       win: {
         options: {
           mode: "build",
-          version: "0.92.0",
+          version: "0.121.0",
           platform: "win",
           arch: "x64",
-          outDir: "./dest/desktop/",
+          outDir: "./dest/desktop/win-x64/",
           flavor: "normal",
           glob: true,
           app: {
@@ -289,10 +289,10 @@ module.exports = function (grunt) {
       linux: {
         options: {
           mode: "build",
-          version: "0.92.0",
+          version: "0.121.0",
           platform: "linux",
           arch: "x64",
-          outDir: "./dest/desktop/",
+          outDir: "./dest/desktop/linux-x64/",
           flavor: "normal",
           glob: true,
           app: {
@@ -308,10 +308,10 @@ module.exports = function (grunt) {
       mac: {
         options: {
           mode: "build",
-          version: "0.92.0",
+          version: "0.121.0",
           platform: "osx",
           arch: "x64",
-          outDir: "./dest/desktop/",
+          outDir: "./dest/desktop/osx-x64/",
           flavor: "normal",
           glob: true,
           app: {
@@ -336,10 +336,10 @@ module.exports = function (grunt) {
       macArm: {
         options: {
           mode: "build",
-          version: "0.92.0",
+          version: "0.121.0",
           platform: "osx",
           arch: "arm64",
-          outDir: "./dest/desktop/",
+          outDir: "./dest/desktop/osx-arm64/",
           flavor: "normal",
           glob: true,
           app: {
@@ -376,8 +376,10 @@ module.exports = function (grunt) {
   grunt.registerTask('build', ['clean:prod', 'sprite', 'merge-statics', 'build-index.html', 'build-partials', 'copy:prod']);
   grunt.registerTask('build-dev', ['clean:dev', 'sprite', 'build-index.html', 'copy:dev']);
   grunt.registerTask('desktop', ['clean:desktop', 'default', 'nwjs:win', 'nwjs:linux']);
+  grunt.registerTask('desktop-win', ['clean:desktop', 'default', 'nwjs:win']);
   grunt.registerTask('desktop-mac', ['clean:desktop', 'default', 'nwjs:mac']);
   grunt.registerTask('desktop-mac-arm', ['clean:desktop', 'default', 'nwjs:macArm']);
+  grunt.registerTask('desktop-mac-all', ['clean:desktop', 'default', 'nwjs:mac', 'nwjs:macArm']);
   grunt.registerTask('desktop-all', [
     'clean:desktop', 'default', 'nwjs:win', 'nwjs:linux', 'nwjs:mac', 'nwjs:macArm'
   ]);
