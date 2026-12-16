@@ -268,6 +268,7 @@ module.exports = function (grunt) {
         options: {
           mode: "build",
           version: "0.121.0",
+          manifestUrl: "https://nwjs.io/versions.json",
           platform: "win",
           arch: "x64",
           outDir: "./dest/desktop/win-x64/",
@@ -290,6 +291,7 @@ module.exports = function (grunt) {
         options: {
           mode: "build",
           version: "0.121.0",
+          manifestUrl: "https://nwjs.io/versions.json",
           platform: "linux",
           arch: "x64",
           outDir: "./dest/desktop/linux-x64/",
@@ -309,6 +311,7 @@ module.exports = function (grunt) {
         options: {
           mode: "build",
           version: "0.121.0",
+          manifestUrl: "https://nwjs.io/versions.json",
           platform: "osx",
           arch: "x64",
           outDir: "./dest/desktop/osx-x64/",
@@ -337,6 +340,7 @@ module.exports = function (grunt) {
         options: {
           mode: "build",
           version: "0.121.0",
+          manifestUrl: "https://nwjs.io/versions.json",
           platform: "osx",
           arch: "arm64",
           outDir: "./dest/desktop/osx-arm64/",
